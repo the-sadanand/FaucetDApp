@@ -1,0 +1,57 @@
+# =========================
+# Node / Frontend
+# =========================
+node_modules
+dist
+build
+.cache
+*.tsbuildinfo
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Env
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode
+.idea
+
+# =========================
+# Hardhat / Blockchain
+# =========================
+artifacts
+cache
+coverage
+typechain
+typechain-types
+
+# =========================
+# Docker
+# =========================
+docker-data
+*.tar
+
+# =========================
+# Testing
+# =========================
+coverage
+*.lcov
+
+# =========================
+# Misc
+# =========================
+*.pem
+*.key
+*.crt
