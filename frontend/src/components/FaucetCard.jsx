@@ -1,19 +1,21 @@
-import React from 'react';
-import { useFaucet } from '../hooks/useFaucet.js';
+import React from "react";
+import { useWallet } from "../hooks/useWallet";
+import { useFaucet } from "../hooks/useFaucet";
 
 const FaucetCard = () => {
-  const { mintTokens, loading } = useFaucet();
+  const { signer, address } = useWallet();
+  const { claimTokens, loading } = useFaucet(signer);
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow hover:shadow-lg transition">
-      <h3 className="text-xl font-semibold mb-4">Claim Tokens</h3>
-      <p className="mb-4">Click below to receive free test tokens from the faucet.</p>
+    <div className="p-6 bg-gray-900 rounded-2xl shadow-lg">
+      <h2 className="text-xl font-semibold mb-4">Claim Tokens</h2>
+
       <button
-        onClick={mintTokens}
-        disabled={loading}
-        className="px-6 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 transition disabled:opacity-50"
+        onClick={claimTokens}
+        disabled={!address || loading}
+        className="bg-indigo-600 px-4 py-2 rounded text-white"
       >
-        {loading ? 'Processing...' : 'Claim Tokens'}
+        {loading ? "Claiming..." : "Claim Tokens"}
       </button>
     </div>
   );

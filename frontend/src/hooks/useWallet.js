@@ -1,15 +1,26 @@
-import { useState } from 'react';
-import { ethers } from 'ethers';
+import { useState, useEffect } from "react";
+import { BrowserProvider } from "ethers";
 
 export const useWallet = () => {
-  const [account, setAccount] = useState(null);
+  const [address, setAddress] = useState(null);
+  const [signer, setSigner] = useState(null);
 
   const connectWallet = async () => {
-    if (!window.ethereum) return alert('Install MetaMask!');
-    const provider = new ethers.BrowserProvider(window.ethereum);
-    const accounts = await provider.send('eth_requestAccounts', []);
-    setAccount(accounts[0]);
+    if (!window.ethereum) return;
+
+    const provider = new BrowserProvider(window.ethereum);
+    await provider.send("eth_requestAccounts", []);
+
+    const signer = await provider.getSigner();
+    const addr = await signer.getAddress();
+
+    setAddress(addr);
+    setSigner(signer);
   };
 
-  return { account, connectWallet };
+  useEffect(() => {
+    connectWallet();
+  }, []);
+
+  return { address, signer, connectWallet };
 };

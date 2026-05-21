@@ -1,26 +1,36 @@
-import { useState } from 'react';
-import { ethers } from 'ethers';
-import { FAUCET_ADDRESS, TOKEN_ABI, FAUCET_ABI, getProvider } from '../utils/contracts.js';
-import { toast } from 'react-toastify';
+import { useState } from "react";
+import { ethers } from "ethers";
+import { faucetAddress, faucetAbi } from "../utils/contracts";
 
-export const useFaucet = () => {
+export function useFaucet() {
   const [loading, setLoading] = useState(false);
 
-  const mintTokens = async () => {
+  const claim = async () => {
     try {
+      if (!window.ethereum) throw new Error("MetaMask not found");
+
+      const provider = new ethers.BrowserProvider(window.ethereum);
+      const signer = await provider.getSigner();
+
+      const contract = new ethers.Contract(
+        faucetAddress,
+        faucetAbi,
+        signer
+      );
+
       setLoading(true);
-      const provider = getProvider();
-      const signer = provider.getSigner();
-      const faucetContract = new ethers.Contract(FAUCET_ADDRESS, FAUCET_ABI, signer);
-      const tx = await faucetContract.claimTokens();
+
+      const tx = await contract.claim();
       await tx.wait();
-      toast.success('Tokens minted successfully!');
-    } catch (err) {
-      toast.error(err.message || 'Error minting tokens');
-    } finally {
+
       setLoading(false);
+
+      return { success: true };
+    } catch (err) {
+      setLoading(false);
+      return { success: false, error: err.message };
     }
   };
 
-  return { mintTokens, loading };
-};
+  return { claim, loading };
+}
