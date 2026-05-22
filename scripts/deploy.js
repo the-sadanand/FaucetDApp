@@ -2,26 +2,27 @@ import hre from "hardhat";
 
 async function main() {
   const [deployer] = await hre.ethers.getSigners();
-
   console.log("Deployer:", deployer.address);
 
-  // 1️⃣ Deploy faucet placeholder first
   const Faucet = await hre.ethers.getContractFactory("TokenFaucet");
   const Token = await hre.ethers.getContractFactory("YourToken");
 
-  // temporary token address placeholder
+  // 1. Deploy faucet with zero address placeholder
   const faucet = await Faucet.deploy("0x0000000000000000000000000000000000000000");
   await faucet.waitForDeployment();
-
   const faucetAddress = await faucet.getAddress();
-  console.log("Faucet:", faucetAddress);
+  console.log("Faucet deployed:", faucetAddress);
 
-  // 2️⃣ Deploy token with faucet as minter
+  // 2. Deploy token with faucet as authorized minter
   const token = await Token.deploy(faucetAddress);
   await token.waitForDeployment();
-
   const tokenAddress = await token.getAddress();
-  console.log("Token:", tokenAddress);
+  console.log("Token deployed:", tokenAddress);
+
+  // 3. Wire the real token into the faucet
+  const tx = await faucet.setToken(tokenAddress);
+  await tx.wait();
+  console.log("Token registered in faucet:", tokenAddress);
 
   console.log("\n=== COPY TO .env ===");
   console.log(`VITE_TOKEN_ADDRESS=${tokenAddress}`);

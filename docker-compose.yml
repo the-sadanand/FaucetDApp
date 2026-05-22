@@ -1,14 +1,17 @@
-version: "3.8"
-
 services:
-  frontend:
+  app:
     build: ./frontend
     ports:
-      - "3000:3000"
+      - "${HOST_PORT:-3000}:80"
     env_file:
       - .env
+    environment:
+      - VITE_TOKEN_ADDRESS=${VITE_TOKEN_ADDRESS}
+      - VITE_FAUCET_ADDRESS=${VITE_FAUCET_ADDRESS}
+      - VITE_RPC_URL=${VITE_RPC_URL}
     healthcheck:
-      test: ["CMD", "wget", "--spider", "http://localhost:3000"]
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:80"]
       interval: 10s
       timeout: 5s
-      retries: 3
+      retries: 5
+      start_period: 10s

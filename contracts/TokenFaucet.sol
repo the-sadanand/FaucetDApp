@@ -6,7 +6,7 @@ interface IToken {
 }
 
 contract TokenFaucet {
-    IToken public immutable token;
+    IToken public token;
 
     uint256 public constant FAUCET_AMOUNT = 100 ether;
     uint256 public constant COOLDOWN_TIME = 1 days;
@@ -20,28 +20,43 @@ contract TokenFaucet {
 
     event TokensClaimed(address indexed user, uint256 amount, uint256 timestamp);
     event FaucetPaused(bool paused);
+    event TokenSet(address indexed token);
 
     error Paused();
     error CooldownActive(uint256 remaining);
     error ClaimLimitReached();
     error NotAdmin();
+    error TokenNotSet();
 
     constructor(address tokenAddress) {
-        token = IToken(tokenAddress);
         admin = msg.sender;
+        if (tokenAddress != address(0)) {
+            token = IToken(tokenAddress);
+        }
+    }
+
+    /// @notice Set the token address. Can only be called by admin.
+    function setToken(address tokenAddress) external {
+        if (msg.sender != admin) revert NotAdmin();
+        require(tokenAddress != address(0), "Token address cannot be zero");
+        token = IToken(tokenAddress);
+        emit TokenSet(tokenAddress);
     }
 
     function requestTokens() external {
-        if (paused) revert Paused();
+        require(!paused, "Faucet is paused");
 
         uint256 last = lastClaimAt[msg.sender];
         if (block.timestamp < last + COOLDOWN_TIME) {
             revert CooldownActive(last + COOLDOWN_TIME - block.timestamp);
         }
 
-        if (totalClaimed[msg.sender] + FAUCET_AMOUNT > MAX_CLAIM_AMOUNT) {
-            revert ClaimLimitReached();
-        }
+        require(
+            totalClaimed[msg.sender] + FAUCET_AMOUNT <= MAX_CLAIM_AMOUNT,
+            "Lifetime claim limit exceeded"
+        );
+
+        require(address(token) != address(0), "Token not configured");
 
         lastClaimAt[msg.sender] = block.timestamp;
         totalClaimed[msg.sender] += FAUCET_AMOUNT;
@@ -53,6 +68,7 @@ contract TokenFaucet {
 
     function canClaim(address user) public view returns (bool) {
         if (paused) return false;
+        if (address(token) == address(0)) return false;
         if (totalClaimed[user] >= MAX_CLAIM_AMOUNT) return false;
         if (block.timestamp < lastClaimAt[user] + COOLDOWN_TIME) return false;
         return true;
